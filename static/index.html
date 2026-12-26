@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bhushan Malviya | Portfolio Assistant</title>
+
+<!-- two small helper libraries: marked turns **bold** into real bold; DOMPurify keeps it safe -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+
+<style>
+  :root {
+    --bg: #0b0d10;
+    --panel: #14171c;
+    --border: #23272f;
+    --text: #e6e8eb;
+    --muted: #8b93a0;
+    --violet: #8b5cf6;
+    --cyan: #22d3ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---------- header ---------- */
+  header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  .name {
+    font-size: 18px;
+    font-weight: 600;
+    background: linear-gradient(90deg, var(--violet), var(--cyan));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ---------- chat area ---------- */
+  #chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 16px;
+  }
+  .inner { max-width: 760px; margin: 0 auto; }
+
+  #welcome { text-align: center; margin-top: 8vh; }
+  #welcome h1 { font-size: 28px; margin-bottom: 8px; }
+  #welcome p { color: var(--muted); margin-bottom: 28px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .chip {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .chip:hover {
+    border-color: var(--violet);
+    box-shadow: 0 0 14px rgba(139, 92, 246, 0.35);
+  }
+
+  /* ---------- messages ---------- */
+  .msg { display: flex; gap: 12px; margin-bottom: 22px; }
+  .msg.user { justify-content: flex-end; }
+  .msg.user .bubble {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    border-radius: 18px;
+    max-width: 80%;
+    white-space: pre-wrap;
+  }
+  .avatar {
+    width: 30px; height: 30px; flex-shrink: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--violet), var(--cyan));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: #0b0d10;
+  }
+  .msg.assistant .bubble { flex: 1; line-height: 1.65; min-width: 0; }
+
+  .status { color: var(--muted); font-size: 13px; font-style: italic; }
+  .status::before {
+    content: "";
+    display: inline-block;
+    width: 8px; height: 8px; margin-right: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse { 50% { opacity: 0.25; } }
+  .error { color: #f87171; }
+
+  /* styles for the markdown the bot writes */
+  .content p { margin-bottom: 10px; }
+  .content ul, .content ol { margin: 0 0 10px 22px; }
+  .content li { margin-bottom: 4px; }
+  .content a { color: var(--cyan); }
+  .content strong { color: #fff; }
+  .content code {
+    background: var(--panel); padding: 2px 6px; border-radius: 6px; font-size: 0.9em;
+  }
+
+  /* ---------- input box ---------- */
+  #form-wrap { padding: 12px 16px 20px; }
+  #form {
+    max-width: 760px; margin: 0 auto;
+    display: flex; align-items: flex-end; gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 8px 8px 8px 18px;
+    transition: all 0.2s;
+  }
+  #form:focus-within {
+    border-color: var(--violet);
+    box-shadow: 0 0 0 1px var(--violet), 0 0 22px rgba(34, 211, 238, 0.22);
+  }
+  #input {
+    flex: 1;
+    background: transparent;
+    border: none; outline: none; resize: none;
+    color: var(--text);
+    font-size: 15px; font-family: inherit;
+    padding: 8px 0;
+    max-height: 150px;
+  }
+  #send {
+    width: 38px; height: 38px;
+    border: none; border-radius: 50%;
+    background: linear-gradient(135deg, var(--violet), var(--cyan));
+    color: #0b0d10; font-size: 18px; font-weight: 700;
+    cursor: pointer;
+  }
+  #send:disabled { opacity: 0.4; cursor: not-allowed; }
+  .hint { text-align: center; color: var(--muted); font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+
+<body>
+  <header>
+    <div class="name">Bhushan Malviya</div>
+    <div class="label">Portfolio Assistant</div>
+  </header>
+
+  <div id="chat">
+    <div class="inner" id="messages">
+      <div id="welcome">
+        <h1>Hi, ask me about Bhushan</h1>
+        <p>I can tell you about his projects, skills, education and experience.</p>
+        <div class="chips">
+          <button class="chip">🚀 Show me his projects</button>
+          <button class="chip">🛠️ What are his skills?</button>
+          <button class="chip">🎓 Education & background</button>
+          <button class="chip">💼 Any internship experience?</button>
+          <button class="chip">📚 What is he learning now?</button>
+          <button class="chip">📬 How can I contact him?</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="form-wrap">
+    <form id="form">
+      <textarea id="input" rows="1" placeholder="Ask about Bhushan's work..."></textarea>
+      <button id="send" type="submit">↑</button>
+    </form>
+    <div class="hint">Answers come only from Bhushan's profile.</div>
+  </div>
+
+<script>
+  // ---------- grab the page elements we need ----------
+  const chatArea = document.getElementById("chat");
+  const messages = document.getElementById("messages");
+  const welcome  = document.getElementById("welcome");
+  const form     = document.getElementById("form");
+  const input    = document.getElementById("input");
+  const sendBtn  = document.getElementById("send");
+
+  // ---------- the "notebook": same idea as history in the terminal ----------
+  let history = [];
+  let busy = false;      // true while an answer is coming in
+
+  // ---------- small helper: add a message to the screen ----------
+  function addUserMessage(text) {
+    const div = document.createElement("div");
+    div.className = "msg user";
+    div.innerHTML = '<div class="bubble"></div>';
+    div.querySelector(".bubble").textContent = text;   // textContent = safe, shows plain text
+    messages.appendChild(div);
+  }
+
+  function addAssistantMessage() {
+    const div = document.createElement("div");
+    div.className = "msg assistant";
+    div.innerHTML = `
+      <div class="avatar">B</div>
+      <div class="bubble">
+        <div class="status"></div>
+        <div class="content"></div>
+      </div>`;
+    messages.appendChild(div);
+    return {
+      status: div.querySelector(".status"),
+      content: div.querySelector(".content"),
+    };
+  }
+
+  function scrollDown() {
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  // ---------- the main function: send a question ----------
+  async function sendQuestion(question) {
+    question = question.trim();
+    if (!question || busy) return;
+
+    busy = true;
+    sendBtn.disabled = true;
+    welcome.style.display = "none";           // hide the welcome + chips
+
+    addUserMessage(question);
+    const box = addAssistantMessage();        // empty assistant message to fill in
+    scrollDown();
+
+    let reply = "";       // the full answer, built piece by piece (like reply += token)
+    let failed = false;
+
+    // what to do with each event the server sends
+    function handleEvent(event) {
+      if (event.type === "status") {
+        box.status.textContent = event.text;
+      } else if (event.type === "token") {
+        box.status.textContent = "";          // answer started, hide the status
+        reply += event.text;
+        box.content.innerHTML = DOMPurify.sanitize(marked.parse(reply));
+      } else if (event.type === "error") {
+        failed = true;
+        box.status.textContent = "";
+        box.content.innerHTML = '<span class="error"></span>';
+        box.content.firstChild.textContent = event.text;
+      }
+      scrollDown();
+    }
+
+    try {
+      // send {question, history} to the server
+      const response = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: question, history: history }),
+      });
+      if (!response.ok) throw new Error("Server error");
+
+      // read the response a little at a time
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop();                  // last piece may be half a line, keep it
+
+        for (const line of lines) {
+          if (line.trim()) handleEvent(JSON.parse(line));
+        }
+      }
+    } catch (err) {
+      failed = true;
+      box.status.textContent = "";
+      box.content.innerHTML = '<span class="error">Could not reach the server. Please try again.</span>';
+    }
+
+    // answer finished: save both messages into the notebook
+    if (reply && !failed) {
+      history.push({ role: "user", content: question });
+      history.push({ role: "assistant", content: reply });
+    }
+
+    busy = false;
+    sendBtn.disabled = false;
+    input.focus();
+  }
+
+  // ---------- connect buttons and typing to sendQuestion ----------
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();                        // stop the page from reloading
+    const q = input.value;
+    input.value = "";
+    input.style.height = "auto";
+    sendQuestion(q);
+  });
+
+  // Enter sends, Shift+Enter makes a new line
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  });
+
+  // textarea grows as you type
+  input.addEventListener("input", () => {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 150) + "px";
+  });
+
+  // each chip sends its own text as the question
+  document.querySelectorAll(".chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      // remove the emoji at the start, keep just the words
+      sendQuestion(chip.textContent.replace(/^[^\w]+/, ""));
+    });
+  });
+</script>
+</body>
+</html>

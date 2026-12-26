@@ -1,0 +1,172 @@
+{
+  "name": "Bhushan Malviya",
+  "overview": "Bhushan Malviya is a B.Tech Computer Science & Engineering (AI & ML) student at IILM University, Greater Noida. He is building toward an AI-capable backend engineer role, combining strong DSA fundamentals with applied AI engineering. He is open to remote internships.",
+  "contact": {
+    "email": "atharvamalviya02@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/bhushanmalviya1705/",
+    "github": "https://github.com/BhushanMalviya02",
+    "leetcode": "https://leetcode.com/u/BhushanMalviya02/"
+  },
+  "education": [
+    {
+      "institution": "IILM University, Greater Noida, India",
+      "degree": "B.Tech in Computer Science & Engineering (AI & ML)",
+      "start": "August 2024",
+      "end": "May 2028",
+      "cgpa": "8.7 / 10",
+      "current_status": "currently in 5th semester"
+    }
+  ],
+  "career_focus": [
+    "AI-capable backend engineer",
+    "internships (remote is fine)",
+    "DSA fundamentals plus applied AI engineering (LLM APIs, prompting, RAG, agents)"
+  ],
+  "experience": [
+    {
+      "title": "Data Science Virtual Internship",
+      "organization": "Thiranez",
+      "period": "May–June 2025",
+      "description": "Project-based internship covering data analysis, model building, and evaluation on real-world datasets. Bhushan is looking for his first paid industry internship."
+    }
+  ],
+  "projects": [
+    {
+      "name": "Intrusion Guard: AI-Based Border Surveillance & Intrusion Detection",
+      "period": "2026–27",
+      "summary": "Detects and tracks people in video footage and raises intrusion alerts. Runs on CPU only, no GPU required. About 5,578 lines of code across 33 files. 28 automated tests (27 pass, 1 skipped). Validated on 4 batch runs with real footage.",
+      "tech": [
+        "Python",
+        "OpenCV",
+        "YOLOv11n",
+        "ByteTrack",
+        "Tkinter",
+        "pytest"
+      ],
+      "highlights": [
+        "Detects and tracks people in video footage",
+        "Raises intrusion alerts",
+        "Runs on CPU only"
+      ],
+      "limitations_and_notes": [
+        "Tracker ID switches can assign one person multiple IDs, producing duplicate alerts. Improving tracking stability is the next step.",
+        "Built with significant help from AI coding tools; working on deeper line‑by‑line ownership of the codebase."
+      ],
+      "repo_url": "https://github.com/BhushanMalviya02/intrusion-detection"
+    },
+    {
+      "name": "Credit Card Fraud Detection",
+      "period": "Jan 2025",
+      "summary": "Python project using scikit-learn, XGBoost, and SMOTE for class imbalance on a Kaggle dataset.",
+      "tech": [
+        "Python",
+        "scikit-learn",
+        "XGBoost",
+        "SMOTE"
+      ],
+      "highlights": [],
+      "limitations_and_notes": [],
+      "repo_url": null
+    },
+    {
+      "name": "Titanic Survival Prediction",
+      "period": "Oct 2024",
+      "summary": "EDA, feature engineering, and Logistic Regression model for Titanic dataset.",
+      "tech": [
+        "Python",
+        "EDA",
+        "Logistic Regression"
+      ],
+      "highlights": [],
+      "limitations_and_notes": [],
+      "repo_url": null
+    },
+    {
+      "name": "Personal Portfolio Chatbot",
+      "period": "in progress",
+      "summary": "LLM‑powered assistant that answers questions about Bhushan's professional background. Built with Python, Groq API, Pydantic, and document parsing, with streaming responses.",
+      "tech": [
+        "Python",
+        "Groq API",
+        "Pydantic",
+        "document parsing"
+      ],
+      "highlights": [],
+      "limitations_and_notes": [],
+      "repo_url": null
+    }
+  ],
+  "other_github_work": null,
+  "skills": {
+    "programming": [
+      "C++",
+      "Python",
+      "SQL",
+      "Java",
+      "C",
+      "HTML/CSS"
+    ],
+    "libraries": [
+      "Pandas",
+      "NumPy",
+      "scikit-learn",
+      "Matplotlib",
+      "Seaborn",
+      "XGBoost",
+      "OpenCV",
+      "PyTorch"
+    ],
+    "tools": [
+      "Git",
+      "GitHub",
+      "Jupyter Notebook",
+      "YOLO/Ultralytics"
+    ]
+  },
+  "leetcode": {
+    "total_solved": 265,
+    "easy": 149,
+    "medium": 103,
+    "hard": 13,
+    "contest_rating": 1471,
+    "contests_played": 8,
+    "active_days": 167,
+    "max_streak_days": 34,
+    "badges": [
+      "100 Days 2026",
+      "50 Days 2026",
+      "Introduction to Pandas"
+    ]
+  },
+  "certifications": [
+    "Top Prompt Creator, Pitch Night Edition, Google Student Ambassador Program (May 2026)",
+    "CS50: Introduction to Computer Science, Harvard University (online)",
+    "Data Science Virtual Internship, Thiranez (2025)",
+    "C++ Programming, Infosys Springboard",
+    "Python Programming, Infosys Springboard",
+    "Data Science Online Course (Certified)"
+  ],
+  "currently_learning": [
+    "Applied AI engineering: LLM APIs, prompt engineering, structured outputs with Pydantic, document parsing, reasoning and streaming. RAG, agents, and vector databases are next.",
+    "Backend & deployment: FastAPI, databases, Docker, and deploying applications",
+    "DSA: moving from volume to pattern mastery, with a focus on solving unseen Medium and Hard problems independently"
+  ],
+  "growth_areas": [
+    {
+      "area": "Problem solving",
+      "detail": "has built strong volume (265 problems) and is now focusing on pattern recognition to solve unseen Medium and Hard problems more independently."
+    },
+    {
+      "area": "Industry experience",
+      "detail": "has one virtual internship and is actively seeking his first hands‑on internship."
+    },
+    {
+      "area": "Backend and deployment",
+      "detail": "actively learning FastAPI, databases, Docker, and deployment, and applying them in current projects."
+    },
+    {
+      "area": "Codebase ownership",
+      "detail": "working on explaining and owning every line of his larger projects, such as Intrusion Guard."
+    }
+  ]
+}
