@@ -106,7 +106,11 @@ STYLE
 # ---------- The main function ----------
 def chat(question, history):
     # keep only user/assistant messages, and only the last 6
-    history = [m for m in history if m["role"] in ("user", "assistant")][-6:]
+    history = [
+    {"role": m["role"], "content": str(m["content"])[:2000]}
+    for m in history
+    if m.get("role") in ("user", "assistant")
+][-6:]
     question = question.strip()[:1000]
 
     if not question:
