@@ -2,98 +2,185 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0b0f">
 <title>Bhushan Malviya | Portfolio Assistant</title>
 
-<!-- two small helper libraries: marked turns **bold** into real bold; DOMPurify keeps it safe -->
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
 
 <style>
   :root {
-    --bg: #0b0d10;
-    --panel: #14171c;
-    --border: #23272f;
-    --text: #e6e8eb;
-    --muted: #8b93a0;
+    --bg: #0a0b0f;
+    --panel: rgba(28, 30, 37, 0.92);
+    --border: rgba(255, 255, 255, 0.09);
+    --text: #e8eaed;
+    --muted: #9aa0ab;
     --violet: #8b5cf6;
     --cyan: #22d3ee;
+    --blue: #3b6cf0;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
   }
 
-  /* ---------- header ---------- */
-  header {
-    padding: 16px 24px;
-    border-bottom: 1px solid var(--border);
-    text-align: center;
+  /* blue glow behind everything */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 55% 45% at 50% 58%, rgba(40, 80, 190, 0.50), transparent 70%),
+      radial-gradient(ellipse 35% 30% at 50% 62%, rgba(34, 211, 238, 0.10), transparent 70%);
+    transition: opacity 0.6s;
+    pointer-events: none;
   }
-  .name {
-    font-size: 18px;
-    font-weight: 600;
+  body:not(.empty)::before { opacity: 0.35; }
+
+  .app {
+    position: relative; z-index: 1;
+    height: 100dvh;
+    display: flex; flex-direction: column;
+  }
+  .wrap { width: 100%; max-width: 720px; margin: 0 auto; padding: 0 16px; }
+
+  /* ---------- top bar ---------- */
+  .top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .logo {
+    width: 34px; height: 34px; flex-shrink: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--violet), var(--cyan));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #0a0b0f;
+  }
+  .brand-text { line-height: 1.2; min-width: 0; }
+  .brand-name { font-size: 15px; font-weight: 600; white-space: nowrap; }
+  .brand-label { font-size: 12px; color: var(--muted); }
+
+  .actions { display: flex; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px; font-family: inherit;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    white-space: nowrap;
+  }
+  .pill:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(139, 92, 246, 0.6); }
+  .pill:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ---------- main area ---------- */
+  main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #chat { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 0 24px; scroll-behavior: smooth; }
+
+  /* before the first question: hide chat area, centre the greeting + input */
+  body.empty main { overflow-y: auto; }
+  body.empty #chat { display: none; }
+  body.empty #bottom { margin: auto 0; padding-bottom: 6vh; }
+  body:not(.empty) #greeting,
+  body:not(.empty) #suggestions { display: none; }
+
+  #greeting {
+    text-align: center;
+    font-size: clamp(26px, 5.2vw, 42px);
+    font-weight: 400;
+    line-height: 1.25;
+    margin-bottom: 28px;
+  }
+  .grad {
     background: linear-gradient(90deg, var(--violet), var(--cyan));
-    -webkit-background-clip: text;
-    background-clip: text;
+    -webkit-background-clip: text; background-clip: text;
     color: transparent;
   }
-  .label { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-  /* ---------- chat area ---------- */
-  #chat {
-    flex: 1;
-    overflow-y: auto;
-    padding: 24px 16px;
-  }
-  .inner { max-width: 760px; margin: 0 auto; }
-
-  #welcome { text-align: center; margin-top: 8vh; }
-  #welcome h1 { font-size: 28px; margin-bottom: 8px; }
-  #welcome p { color: var(--muted); margin-bottom: 28px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  .chip {
+  /* ---------- input pill ---------- */
+  #bottom { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+  #form {
+    display: flex; align-items: flex-end; gap: 10px;
     background: var(--panel);
-    color: var(--text);
     border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 10px 16px;
-    font-size: 14px;
+    border-radius: 28px;
+    padding: 8px 8px 8px 20px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  #form:focus-within {
+    border-color: rgba(139, 92, 246, 0.7);
+    box-shadow: 0 0 24px rgba(59, 108, 240, 0.3);
+  }
+  #input {
+    flex: 1; min-width: 0;
+    background: transparent; border: none; outline: none; resize: none;
+    color: var(--text);
+    font-size: 16px; font-family: inherit; line-height: 1.5;
+    padding: 9px 0;
+    max-height: 150px;
+  }
+  #input::placeholder { color: var(--muted); }
+  #send {
+    width: 40px; height: 40px; flex-shrink: 0;
+    border: none; border-radius: 50%;
+    background: linear-gradient(135deg, var(--violet), var(--cyan));
+    color: #0a0b0f; font-size: 19px; font-weight: 700;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: transform 0.15s, opacity 0.2s;
   }
-  .chip:hover {
-    border-color: var(--violet);
-    box-shadow: 0 0 14px rgba(139, 92, 246, 0.35);
+  #send:hover:not(:disabled) { transform: scale(1.06); }
+  #send:disabled { opacity: 0.35; cursor: not-allowed; }
+  .hint { text-align: center; color: var(--muted); font-size: 12px; margin-top: 10px; }
+
+  /* ---------- suggestions ---------- */
+  #suggestions { display: flex; flex-direction: column; margin-top: 22px; padding: 0 8px; }
+  .sug {
+    display: flex; align-items: center; gap: 14px;
+    background: none; border: none;
+    color: var(--text);
+    font-size: 15px; font-family: inherit; text-align: left;
+    padding: 11px 14px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: background 0.2s;
   }
+  .sug:hover { background: rgba(255, 255, 255, 0.07); }
+  .sug .ic { width: 24px; text-align: center; font-size: 18px; flex-shrink: 0; }
 
   /* ---------- messages ---------- */
-  .msg { display: flex; gap: 12px; margin-bottom: 22px; }
+  .msg { display: flex; gap: 12px; margin-bottom: 24px; }
   .msg.user { justify-content: flex-end; }
   .msg.user .bubble {
-    background: var(--panel);
-    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.08);
     padding: 10px 16px;
-    border-radius: 18px;
-    max-width: 80%;
+    border-radius: 20px;
+    max-width: 85%;
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
   }
   .avatar {
     width: 30px; height: 30px; flex-shrink: 0;
     border-radius: 50%;
     background: linear-gradient(135deg, var(--violet), var(--cyan));
     display: flex; align-items: center; justify-content: center;
-    font-size: 14px; font-weight: 700; color: #0b0d10;
+    font-size: 13px; font-weight: 700; color: #0a0b0f;
   }
-  .msg.assistant .bubble { flex: 1; line-height: 1.65; min-width: 0; }
+  .msg.assistant .bubble { flex: 1; min-width: 0; line-height: 1.65; overflow-wrap: anywhere; }
 
-  .status { color: var(--muted); font-size: 13px; font-style: italic; }
-  .status::before {
+  .status { color: var(--muted); font-size: 14px; }
+  .status:not(:empty)::before {
     content: "";
     display: inline-block;
     width: 8px; height: 8px; margin-right: 8px;
@@ -101,105 +188,118 @@
     background: var(--cyan);
     animation: pulse 1s infinite;
   }
-  @keyframes pulse { 50% { opacity: 0.25; } }
+  @keyframes pulse { 50% { opacity: 0.2; } }
   .error { color: #f87171; }
 
-  /* styles for the markdown the bot writes */
   .content p { margin-bottom: 10px; }
   .content ul, .content ol { margin: 0 0 10px 22px; }
   .content li { margin-bottom: 4px; }
   .content a { color: var(--cyan); }
   .content strong { color: #fff; }
-  .content code {
-    background: var(--panel); padding: 2px 6px; border-radius: 6px; font-size: 0.9em;
-  }
+  .content code { background: rgba(255,255,255,0.09); padding: 2px 6px; border-radius: 6px; font-size: 0.9em; }
+  .content table { border-collapse: collapse; display: block; overflow-x: auto; margin-bottom: 10px; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
 
-  /* ---------- input box ---------- */
-  #form-wrap { padding: 12px 16px 20px; }
-  #form {
-    max-width: 760px; margin: 0 auto;
-    display: flex; align-items: flex-end; gap: 10px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 24px;
-    padding: 8px 8px 8px 18px;
-    transition: all 0.2s;
+  /* ---------- small screens ---------- */
+  @media (max-width: 600px) {
+    .top { padding: 10px 12px; }
+    .brand-label { display: none; }
+    .pill { padding: 7px 11px; font-size: 12px; }
+    .actions { gap: 6px; }
+    #greeting { margin-bottom: 20px; }
+    .sug { font-size: 14px; padding: 10px; }
+    body.empty #bottom { padding-bottom: 2vh; }
   }
-  #form:focus-within {
-    border-color: var(--violet);
-    box-shadow: 0 0 0 1px var(--violet), 0 0 22px rgba(34, 211, 238, 0.22);
+  @media (max-width: 400px) {
+    .brand-name { display: none; }   /* very narrow phones: logo only, so the pills fit */
   }
-  #input {
-    flex: 1;
-    background: transparent;
-    border: none; outline: none; resize: none;
-    color: var(--text);
-    font-size: 15px; font-family: inherit;
-    padding: 8px 0;
-    max-height: 150px;
-  }
-  #send {
-    width: 38px; height: 38px;
-    border: none; border-radius: 50%;
-    background: linear-gradient(135deg, var(--violet), var(--cyan));
-    color: #0b0d10; font-size: 18px; font-weight: 700;
-    cursor: pointer;
-  }
-  #send:disabled { opacity: 0.4; cursor: not-allowed; }
-  .hint { text-align: center; color: var(--muted); font-size: 12px; margin-top: 8px; }
 </style>
 </head>
 
-<body>
-  <header>
-    <div class="name">Bhushan Malviya</div>
-    <div class="label">Portfolio Assistant</div>
-  </header>
+<body class="empty">
+<div class="app">
 
-  <div id="chat">
-    <div class="inner" id="messages">
-      <div id="welcome">
-        <h1>Hi, ask me about Bhushan</h1>
-        <p>I can tell you about his projects, skills, education and experience.</p>
-        <div class="chips">
-          <button class="chip">🚀 Show me his projects</button>
-          <button class="chip">🛠️ What are his skills?</button>
-          <button class="chip">🎓 Education & background</button>
-          <button class="chip">💼 Any internship experience?</button>
-          <button class="chip">📚 What is he learning now?</button>
-          <button class="chip">📬 How can I contact him?</button>
-        </div>
+  <header class="top">
+    <div class="brand">
+      <div class="logo">B</div>
+      <div class="brand-text">
+        <div class="brand-name">Bhushan Malviya</div>
+        <div class="brand-label">Portfolio Assistant</div>
       </div>
     </div>
-  </div>
+    <div class="actions">
+      <button class="pill" id="newChat" type="button">+ New chat</button>
+      <a class="pill" href="https://github.com/BhushanMalviya02" target="_blank" rel="noopener">GitHub</a>
+      <a class="pill" href="https://www.linkedin.com/in/bhushanmalviya1705/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="pill" href="https://leetcode.com/u/BhushanMalviya02/" target="_blank" rel="noopener">LeetCode</a>
+    </div>
+  </header>
 
-  <div id="form-wrap">
-    <form id="form">
-      <textarea id="input" rows="1" placeholder="Ask about Bhushan's work..."></textarea>
-      <button id="send" type="submit">↑</button>
-    </form>
-    <div class="hint">Answers come only from Bhushan's profile.</div>
-  </div>
+  <main>
+    <div id="chat">
+      <div class="wrap" id="messages"></div>
+    </div>
+
+    <div id="bottom">
+      <div class="wrap">
+        <h1 id="greeting">What would you like to know about <span class="grad">Bhushan</span>?</h1>
+
+        <form id="form">
+          <textarea id="input" rows="1" placeholder="Ask about Bhushan's work..."></textarea>
+          <button id="send" type="submit" aria-label="Send">↑</button>
+        </form>
+
+        <div id="suggestions">
+          <button class="sug" data-q="Show me his projects"><span class="ic">🚀</span>Show me his projects</button>
+          <button class="sug" data-q="What are his skills?"><span class="ic">🛠️</span>What are his skills?</button>
+          <button class="sug" data-q="Tell me about his education and background"><span class="ic">🎓</span>Education &amp; background</button>
+          <button class="sug" data-q="Does he have any internship experience?"><span class="ic">💼</span>Any internship experience?</button>
+          <button class="sug" data-q="What is he learning right now?"><span class="ic">📚</span>What is he learning now?</button>
+          <button class="sug" data-q="How can I contact him?"><span class="ic">📬</span>How can I contact him?</button>
+        </div>
+
+        <div class="hint">Answers come only from Bhushan's profile.</div>
+      </div>
+    </div>
+  </main>
+</div>
 
 <script>
-  // ---------- grab the page elements we need ----------
+  // ---------- page elements ----------
   const chatArea = document.getElementById("chat");
   const messages = document.getElementById("messages");
-  const welcome  = document.getElementById("welcome");
   const form     = document.getElementById("form");
   const input    = document.getElementById("input");
   const sendBtn  = document.getElementById("send");
+  const newBtn   = document.getElementById("newChat");
 
-  // ---------- the "notebook": same idea as history in the terminal ----------
+  // ---------- the "notebook" (same idea as history in the terminal) ----------
   let history = [];
-  let busy = false;      // true while an answer is coming in
+  let busy = false;
 
-  // ---------- small helper: add a message to the screen ----------
+  // "empty" class on <body> = show greeting + suggestions, hide the chat area
+  function setEmpty(isEmpty) {
+    document.body.classList.toggle("empty", isEmpty);
+  }
+
+  // turn the bot's markdown into safe HTML (falls back to plain text if the libraries failed to load)
+  function render(el, text) {
+    if (window.marked && window.DOMPurify) {
+      el.innerHTML = DOMPurify.sanitize(marked.parse(text));
+      el.querySelectorAll("a").forEach((a) => {
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+      });
+    } else {
+      el.textContent = text;
+    }
+  }
+
   function addUserMessage(text) {
     const div = document.createElement("div");
     div.className = "msg user";
     div.innerHTML = '<div class="bubble"></div>';
-    div.querySelector(".bubble").textContent = text;   // textContent = safe, shows plain text
+    div.querySelector(".bubble").textContent = text;
     messages.appendChild(div);
   }
 
@@ -223,30 +323,31 @@
     chatArea.scrollTop = chatArea.scrollHeight;
   }
 
-  // ---------- the main function: send a question ----------
+  // ---------- send a question ----------
   async function sendQuestion(question) {
     question = question.trim();
     if (!question || busy) return;
 
     busy = true;
     sendBtn.disabled = true;
-    welcome.style.display = "none";           // hide the welcome + chips
+    newBtn.disabled = true;
+    setEmpty(false);
 
     addUserMessage(question);
-    const box = addAssistantMessage();        // empty assistant message to fill in
+    const box = addAssistantMessage();
     scrollDown();
 
-    let reply = "";       // the full answer, built piece by piece (like reply += token)
+    let reply = "";
     let failed = false;
 
-    // what to do with each event the server sends
     function handleEvent(event) {
       if (event.type === "status") {
         box.status.textContent = event.text;
       } else if (event.type === "token") {
-        box.status.textContent = "";          // answer started, hide the status
-        reply += event.text;
-        box.content.innerHTML = DOMPurify.sanitize(marked.parse(reply));
+        box.status.textContent = "";
+        // replace special hyphens/spaces the model sometimes uses with normal ones
+        reply += event.text.replace(/\u2011/g, "-").replace(/\u202f/g, " ");
+        render(box.content, reply);
       } else if (event.type === "error") {
         failed = true;
         box.status.textContent = "";
@@ -257,7 +358,6 @@
     }
 
     try {
-      // send {question, history} to the server
       const response = await fetch("/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -265,7 +365,6 @@
       });
       if (!response.ok) throw new Error("Server error");
 
-      // read the response a little at a time
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
@@ -276,7 +375,7 @@
 
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split("\n");
-        buffer = lines.pop();                  // last piece may be half a line, keep it
+        buffer = lines.pop();            // last piece may be half a line, keep it
 
         for (const line of lines) {
           if (line.trim()) handleEvent(JSON.parse(line));
@@ -296,12 +395,13 @@
 
     busy = false;
     sendBtn.disabled = false;
+    newBtn.disabled = false;
     input.focus();
   }
 
-  // ---------- connect buttons and typing to sendQuestion ----------
+  // ---------- connect the buttons ----------
   form.addEventListener("submit", (e) => {
-    e.preventDefault();                        // stop the page from reloading
+    e.preventDefault();
     const q = input.value;
     input.value = "";
     input.style.height = "auto";
@@ -322,12 +422,18 @@
     input.style.height = Math.min(input.scrollHeight, 150) + "px";
   });
 
-  // each chip sends its own text as the question
-  document.querySelectorAll(".chip").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      // remove the emoji at the start, keep just the words
-      sendQuestion(chip.textContent.replace(/^[^\w]+/, ""));
-    });
+  // suggestions send their own question text
+  document.querySelectorAll(".sug").forEach((btn) => {
+    btn.addEventListener("click", () => sendQuestion(btn.dataset.q));
+  });
+
+  // New chat: forget the notebook, clear the screen, show the greeting again
+  newBtn.addEventListener("click", () => {
+    if (busy) return;
+    history = [];
+    messages.innerHTML = "";
+    setEmpty(true);
+    input.focus();
   });
 </script>
 </body>
