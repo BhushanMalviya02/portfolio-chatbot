@@ -3,6 +3,7 @@
 I built this chatbot so recruiters and anyone curious about my work can just ask questions about my projects, skills, education, and experience instead of reading through a static resume.
 
 Live demo: https://portfolio-chatbot-0si2.onrender.com/
+
 (Hosted on Render's free tier, so if nobody has used it in a while it might take 30-60 seconds to wake up.)
 
 ## How it works
